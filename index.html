@@ -511,6 +511,24 @@
     position: absolute;
   }
 
+  /* Colored Normal Draw 4 special glow styling */
+  .card-normal-draw4 {
+    background: linear-gradient(135deg, #fff, #fef08a);
+  }
+
+  .card-normal-draw4 .card-oval {
+    border: 2.5px solid #f97316;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.65);
+  }
+
+  .card-normal-draw4 .card-center-val {
+    font-size: 27px;
+    letter-spacing: -1px;
+    text-shadow:
+      0 0 6px rgba(250, 204, 21, 0.9),
+      1.5px 1.5px 0 rgba(0, 0, 0, 0.45);
+  }
+
   .card-wild .card-oval {
     background: conic-gradient(#ef4444 0deg 90deg, #3b82f6 90deg 180deg, #eab308 180deg 270deg, #22c55e 270deg 360deg);
     border: 2.5px solid #fff;
@@ -1073,7 +1091,7 @@
         <span class="uno-pill">UNO!</span>
         <div class="title-text">
           <h1>SURVIVAL EDITION（最下位決定戦）</h1>
-          <p>最後の1人(4位)が残るまで続行・全116枚・UNO忘れ+4枚</p>
+          <p>最後の1人(4位)が残るまで続行・全124枚（ノーマル+4追加）</p>
         </div>
       </div>
       <div style="display:flex; gap:5px; flex-shrink:0;">
@@ -1118,7 +1136,7 @@
             </div>
           </div>
         </div>
-        <span class="pile-label" id="deckCountLabel">山札 (108枚)</span>
+        <span class="pile-label" id="deckCountLabel">山札 (116枚)</span>
       </div>
 
       <!-- Discard Pile -->
@@ -1180,12 +1198,13 @@
 <!-- Rules Modal -->
 <div class="modal-backdrop" id="rulesModal">
   <div class="modal-box" style="max-width:420px;">
-    <h2>📜 サバイバルモード・ルール（1位〜4位決定戦）</h2>
+    <h2>📜 サバイバルモード・ルール（全124枚）</h2>
     <ul class="rules-list">
       <li><strong>・最後の1人（4位）になるまで続行！</strong>：誰かが手札を出し切ってもゲームは終わらず、<strong>「1位抜け → 2位抜け → 3位抜け」</strong>の順に勝ち抜けていき、最後まで残った1人が<strong>4位（最下位）</strong>になります。</li>
-      <li><strong>・残り2人になった時のリバース特例</strong>：公式UNOの2人戦ルールに基づき、残り2人になった後は<strong>リバースがスキップと同じ効果（自分でもう1回出せる）</strong>になります。</li>
-      <li><strong>・先に勝ち抜けた時の観戦＆スキップ機能</strong>：あなたが1〜3位で先に上がった後も、残りのCPU同士の決着を<strong>通常テンポのまま観戦</strong>するか、<strong>「結果をすぐ見る」</strong>ボタンで瞬時に最終順位表へ進めます。</li>
-      <li><strong>・厳選116枚デッキ</strong>：標準108枚に<strong>「ワイルド同色全捨て（4枚）」</strong>と<strong>「ワイルドカラールーレット（4枚・上限5枚）」</strong>を加えた黄金バランス構成です。</li>
+      <li><strong>・新カード「ノーマルドロー4」（赤・青・緑・黄 各2枚＝計8枚）</strong>：場と同じ色、または他の+4カードの上に出せ、色指定なしで即座に<strong>+4枚ドロー</strong>を次の人に与えます！ドロー累積ON時は <code>+2</code> や <code>ワイルド+4</code> とも重ね返し可能です。</li>
+      <li><strong>・残り2人になった時のリバース特例</strong>：残り2人になった後は<strong>リバースがスキップと同じ効果（自分でもう1回出せる）</strong>になります。</li>
+      <li><strong>・先に勝ち抜けた時の観戦＆スキップ機能</strong>：あなたが1〜3位で上がった後も、残りのCPU同士の決着を<strong>通常テンポのまま観戦</strong>するか、<strong>「結果をすぐ見る」</strong>ボタンで瞬時に最終順位表へ進めます。</li>
+      <li><strong>・厳選ワイルド2種（各4枚）</strong>：選んだ色の手札をすべて捨てる<strong>「ワイルド同色全捨て」</strong>と、指定色が出るまで最大5枚引かせる<strong>「ワイルドカラールーレット」</strong>を収録。</li>
       <li><strong>・UNO宣言＆言い忘れ+4枚</strong>：残り1枚になったら「UNO!」を押してください。忘れると+4枚ドロー！CPUが言い忘れた時は「指摘！(+4)」で4枚引かせられます。</li>
     </ul>
     <button class="ctrl-btn danger" style="padding:8px 24px; font-size:13px;" onclick="closeRules()">閉じる</button>
@@ -1305,12 +1324,16 @@ function sfxReverseMotion() {
   });
 }
 
-function sfxDrawMotion(isWild4 = false) {
+function sfxDrawMotion(isHeavy4 = false, isWild4 = false) {
   playTone(190, 'sawtooth', 0.16, 0, 0.18);
   playTone(130, 'sawtooth', 0.26, 0.08, 0.2);
+  if (isHeavy4) {
+    playTone(105, 'square', 0.30, 0.10, 0.21);
+    playTone(440, 'sawtooth', 0.20, 0.13, 0.14);
+  }
   if (isWild4) {
-    playTone(95, 'square', 0.35, 0.12, 0.22);
-    playTone(622.25, 'sawtooth', 0.25, 0.15, 0.14);
+    playTone(90, 'square', 0.36, 0.14, 0.22);
+    playTone(622.25, 'sawtooth', 0.25, 0.16, 0.15);
   }
 }
 
@@ -1387,7 +1410,16 @@ function triggerActionWildMotion(card, chosenColor = null) {
     animClass = 'anim-draw-burst';
     particleCount = 10;
     shakeScreen = true;
-    sfxDrawMotion(false);
+    sfxDrawMotion(false, false);
+  } else if (card.value === 'draw4') {
+    emblem = '🔥';
+    labelText = `${colorName} DRAW +4!`;
+    animClass = 'anim-draw-burst';
+    ringBorderColor = colorHex;
+    particleColors = [colorHex, '#f97316', '#fde047', '#ffffff'];
+    particleCount = 14;
+    shakeScreen = true;
+    sfxDrawMotion(true, false);
   } else if (card.value === 'wild') {
     emblem = '🌈';
     labelText = colorName ? `WILD → ${colorName}!` : 'WILD!';
@@ -1404,7 +1436,7 @@ function triggerActionWildMotion(card, chosenColor = null) {
     particleColors = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#facc15'];
     particleCount = 16;
     shakeScreen = true;
-    sfxDrawMotion(true);
+    sfxDrawMotion(true, true);
   } else if (card.value === 'alldiscard') {
     emblem = '🌪️';
     labelText = colorName ? `同色全捨て【${colorName}】!` : 'ALL DISCARD!';
@@ -1461,7 +1493,8 @@ function triggerActionWildMotion(card, chosenColor = null) {
   }, 1100);
 }
 
-// Golden Balance 116-Card Deck Builder
+// 124-Card Deck Builder:
+// Standard 108 + Colored Normal Draw 4 (2 per color = 8) + Special Wilds (4 Roulette + 4 All Discard = 8)
 function createDeck() {
   const newDeck = [];
 
@@ -1475,6 +1508,9 @@ function createDeck() {
       newDeck.push({ id: nextCardUid++, color, value: action, type: 'action', points: 20 });
       newDeck.push({ id: nextCardUid++, color, value: action, type: 'action', points: 20 });
     });
+    // NEW: Colored Normal Draw 4 (2 per color = 8 cards total)
+    newDeck.push({ id: nextCardUid++, color, value: 'draw4', type: 'action', points: 40 });
+    newDeck.push({ id: nextCardUid++, color, value: 'draw4', type: 'action', points: 40 });
   });
 
   for (let i = 0; i < 4; i++) {
@@ -1570,7 +1606,7 @@ function initGame() {
   players = [
     { id: 0, name: 'あなた', isHuman: true, avatar: '👑', hand: [], rank: null, unoCalled: false, canCatch: false, quote: '' },
     { id: 1, name: 'MIA', isHuman: false, avatar: '🦊', hand: [], rank: null, unoCalled: false, canCatch: false, quote: '最後まで生き残るよ！' },
-    { id: 2, name: 'LEO', isHuman: false, avatar: '🎧', hand: [], rank: null, unoCalled: false, canCatch: false, quote: '最下位だけは避けたいぜ！' },
+    { id: 2, name: 'LEO', isHuman: false, avatar: '🎧', hand: [], rank: null, unoCalled: false, canCatch: false, quote: 'ノーマル+4で攻め立てるぜ！' },
     { id: 3, name: 'REX', isHuman: false, avatar: '🦁', hand: [], rank: null, unoCalled: false, canCatch: false, quote: '1位抜けを狙うぞ！' }
   ];
 
@@ -1630,6 +1666,7 @@ function getCardDisplay(card) {
   if (card.value === 'skip') return { center: '⊘', corner: '⊘', cls: `card-${card.color}` };
   if (card.value === 'reverse') return { center: '⇄', corner: '⇄', cls: `card-${card.color}` };
   if (card.value === 'draw2') return { center: '+2', corner: '+2', cls: `card-${card.color}` };
+  if (card.value === 'draw4') return { center: '+4', corner: '+4', cls: `card-${card.color} card-normal-draw4` };
   if (card.value === 'wild') return { center: 'WILD', corner: 'W', cls: 'card-wild' };
   if (card.value === 'wild4') return { center: '+4', corner: '+4', cls: 'card-wild' };
   if (card.value === 'roulette') return { center: '🎡', corner: '🎨', cls: 'card-wild card-roulette' };
@@ -1656,14 +1693,19 @@ function isCardPlayable(card) {
   const top = discardPile[discardPile.length - 1];
   if (!top) return true;
 
+  // When Draw Stacking is active, allow Draw 2, Normal Draw 4, or Wild Draw 4
   if (pendingDraw > 0) {
     if (!allowStack) return false;
-    return card.value === 'draw2' || card.value === 'wild4';
+    return card.value === 'draw2' || card.value === 'draw4' || card.value === 'wild4';
   }
 
   if (card.color === 'wild') return true;
   if (card.color === currentColor) return true;
   if (card.value === top.value) return true;
+  // Allow Normal Draw 4 and Wild Draw 4 to match each other's "+4" symbol
+  if ((card.value === 'draw4' || card.value === 'wild4') && (top.value === 'draw4' || top.value === 'wild4')) {
+    return true;
+  }
   return false;
 }
 
@@ -1932,6 +1974,10 @@ function executePlayCard(playerIdx, cardId) {
     if (card.value === 'draw2') {
       pendingDraw += 2;
       setMessage(`🎊 ${player.name} がドロー2で【第${player.rank}位抜け】！次の人に累積 +${pendingDraw}枚！`);
+    } else if (card.value === 'draw4') {
+      currentColor = card.color;
+      pendingDraw += 4;
+      setMessage(`🎊 ${player.name} がノーマルドロー4（${COLOR_LABELS[card.color]}）で【第${player.rank}位抜け】！次の人に累積 +${pendingDraw}枚！`);
     } else if (card.value === 'wild4') {
       pendingDraw += 4;
       setMessage(`🎊 ${player.name} がワイルド+4で【第${player.rank}位抜け】！次の人に累積 +${pendingDraw}枚！`);
@@ -2024,6 +2070,14 @@ function applyCardEffectAndAdvance(playerIdx, card, chosenColor) {
   if (card.value === 'draw2') {
     pendingDraw += 2;
     setMessage(`${actor.name} がドロー2！累積ドロー +${pendingDraw}枚！`);
+    renderAll();
+    advanceTurn(1);
+    return;
+  }
+
+  if (card.value === 'draw4') {
+    pendingDraw += 4;
+    setMessage(`🔥 ${actor.name} がノーマルドロー4（${COLOR_LABELS[chosenColor]}）！累積ドロー +${pendingDraw}枚！`);
     renderAll();
     advanceTurn(1);
     return;
@@ -2277,6 +2331,8 @@ function scoreCpuCard(cpu, card) {
     score = bestCount >= 2 ? 105 + bestCount * 15 : 25;
   } else if (card.value === 'roulette') {
     score = minOppCards <= 2 ? 150 : 85;
+  } else if (card.value === 'draw4') {
+    score = minOppCards <= 2 ? 165 : 105;
   } else if (card.value === 'wild4' || card.value === 'draw2') {
     score = minOppCards <= 2 ? 160 : 90;
   }
@@ -2323,7 +2379,7 @@ function cpuTurn(cpuIdx) {
       const nums = playable.filter(c => c.type === 'number');
       chosenCard = nums.length > 0 ? nums[0] : playable[0];
     }
-    cpu.quote = 'これで行くよ！';
+    cpu.quote = chosenCard.value === 'draw4' ? 'くらえ！ノーマル+4だ！' : 'これで行くよ！';
     executePlayCard(cpuIdx, chosenCard.id);
     return;
   }
